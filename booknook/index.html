@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookNookV2 case study | John Deardorff</title>
+    <meta name="claude:search" content="A case study page for an Android book-cataloging app, part of a developer portfolio. It covers the app's purpose, engineering decisions, a diagnosis of uneven book lookups and the release roadmap, on a dark page with a phone screenshot.">
+    <meta name="description" content="How BookNookV2, an Android app for cataloging books by ISBN barcode, is being hardened and made reliable.">
+    <meta name="theme-color" content="#090d0f">
+    <link rel="icon" type="image/png" sizes="64x64" href="../images/favicon.png">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+        <div class="wrap">
+            <a class="logo" href="../index.html"><span class="mark">JD</span><span>John Deardorff</span></a>
+            <nav aria-label="Primary">
+                <a href="../index.html#work">Work</a>
+                <a href="../santa-shift/index.html">Santa Shift</a>
+                <a href="../dmscreen/index.html">DMScreen</a>
+                <a href="../Documents/Deardorff_Resume.pdf" target="_blank" rel="noopener">Résumé</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="cs-hero">
+            <div class="wrap">
+                <div>
+                    <a class="back" href="../index.html#work">← All work</a>
+                    <span class="kind">Android app · V1.02 released</span>
+                    <h1 style="margin-top:8px">BookNookV2</h1>
+                    <p class="lede">An Android app that catalogs your books: scan the ISBN barcode or search by hand, and it fills in the details from Google Books and Open Library.</p>
+                    <div class="meta">
+                        <div><b>Role</b>Design and development</div>
+                        <div><b>Stack</b>Kotlin, Android, Room, Retrofit, Coil</div>
+                        <div><b>Status</b>V1.02 works today; V2 hardening under way</div>
+                        <div><b>Next milestone</b>Sprint 1: security, tests and CI</div>
+                    </div>
+                    <div class="btns">
+                        <a class="btn main" href="https://github.com/WattsOfCode/PersonalLibraryApplication" target="_blank" rel="noopener">Source on GitHub ↗</a>
+                    </div>
+                </div>
+                <figure class="cs-shot phone">
+                    <img src="../images/booknook-screen.jpg" alt="BookNook's My Library screen listing books with covers, authors and page counts." width="540" height="1056">
+                </figure>
+            </div>
+        </div>
+
+        <section>
+            <div class="wrap prose">
+                <h2>The problem</h2>
+                <p>Keeping track of a home library by hand is slow, and a list on paper or in a spreadsheet can't show covers or tell you whether you already own a book. BookNook lets you add a book in seconds from its barcode and sort it onto shelves on your phone. V2 adds working reading status, loans and library export.</p>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap prose">
+                <h2>Diagnosing uneven book details</h2>
+                <p>Some scanned books came back with a full description and genre, others with almost nothing. Rather than blaming a flaky network, I traced the lookup code and found six specific causes.</p>
+                <table class="causes">
+                    <thead><tr><th>Cause</th><th>What users saw</th></tr></thead>
+                    <tbody>
+                        <tr><td>Category was never requested from either service</td><td>Genre stayed blank unless typed by hand</td></tr>
+                        <tr><td>Open Library's description was read but never saved, and arrives in two shapes</td><td>No description for books found there</td></tr>
+                        <tr><td>The first service to answer won, with no merge</td><td>Descriptions present for some books, missing for others</td></tr>
+                        <tr><td>Publisher, date, page count and cover were dropped from Google results</td><td>Those fields stayed blank</td></tr>
+                        <tr><td>Errors were turned into "not found"</td><td>A quota or network failure looked like a missing book</td></tr>
+                        <tr><td>No timeouts, retries or barcode checks</td><td>Some scans failed first and worked on a second try</td></tr>
+                    </tbody>
+                </table>
+                <p style="margin-top:16px">The fix maps every field, asks Google Books first and fills any gap from Open Library, reports errors honestly, adds timeouts and one retry, and accepts only valid ISBN barcodes. It is done when a test set of 20 real ISBNs fills title, author, description and category for at least 18.</p>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap prose">
+                <h2>Engineering decisions</h2>
+                <div class="decisions">
+                    <div><h3>Security before the redesign</h3><p>V2 starts with a sprint of security work: PBKDF2 password hashing, a biometric login that waits for a real user, and account data kept out of cloud backups. A new look on an unsafe base would be wasted work.</p></div>
+                    <div><h3>Keep lookups free to run</h3><p>Every result is cached on the device by ISBN, so a book is fetched once, and Open Library is called only when Google leaves a field blank. The API key lives in a project with no billing account, so nothing can start charging.</p></div>
+                    <div><h3>Fix the flow, then the look</h3><p>Scanning moves to a preview-then-save flow and status filters start working before the Material 3 restyle, so the redesign lands on screens that already do what their controls promise.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap prose">
+                <h2>Quality</h2>
+                <ul>
+                    <li>Unit, Room database and migration tests, with the lookup services injected so they can be faked.</li>
+                    <li>A GitHub Actions check on every push running lint, unit tests and a debug build, required before merging to main.</li>
+                    <li>A real schema migration, so installing V2 over V1.02 keeps every user's books.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap prose">
+                <h2>Roadmap</h2>
+                <ol class="steps">
+                    <li class="now"><div><b>Sprint 1: security, tests and CI</b>Next up.</div></li>
+                    <li><div><b>Reliable book lookup</b>Field mapping, source merging, honest errors and barcode checks.</div></li>
+                    <li><div><b>User experience</b>Bottom navigation, scan preview, shelves screen and search as you type.</div></li>
+                    <li><div><b>Fresh look</b>A Material 3 design system with light and dark themes and a cover grid.</div></li>
+                    <li><div><b>New features</b>Library export, real loans, adding without a barcode and reading tracking.</div></li>
+                    <li><div><b>Release V2.0</b>Tidy dependencies, shrink the release build and tag it.</div></li>
+                </ol>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <span>© 2026 John Deardorff · Richmond, Virginia</span>
+            <a href="../index.html">Back to home</a>
+        </div>
+    </footer>
+</body>
+</html>

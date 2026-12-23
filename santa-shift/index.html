@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Santa Shift case study | John Deardorff</title>
+    <meta name="claude:search" content="A case study page for a 3D time-management game built in C# without an engine, part of a developer portfolio. It covers what was built, the architecture, testing, and one hard bug solved when porting the game to the browser, on a dark page with the game's title screen.">
+    <meta name="description" content="How The Santa Shift, a 3D game built in C# and .NET 10 with no engine, was designed, tested and ported to the browser.">
+    <meta name="theme-color" content="#090d0f">
+    <link rel="icon" type="image/png" sizes="64x64" href="../images/favicon.png">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+        <div class="wrap">
+            <a class="logo" href="../index.html"><span class="mark">JD</span><span>John Deardorff</span></a>
+            <nav aria-label="Primary">
+                <a href="../index.html#work">Work</a>
+                <a href="../booknook/index.html">BookNookV2</a>
+                <a href="../dmscreen/index.html">DMScreen</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="cs-hero">
+            <div class="wrap">
+                <div>
+                    <a class="back" href="../index.html#work">← All work</a>
+                    <span class="kind">Shipped game · GitHub Game Off 2026</span>
+                    <h1 style="margin-top:8px">The Santa Shift</h1>
+                    <p class="lede">A third-person 3D time-management game: an elf builds toys against the clock while Santa keeps shifting the rules. Built in C# on .NET 10 with Raylib-cs, with no game engine.</p>
+                    <div class="meta">
+                        <div><b>Role</b>Design and development</div>
+                        <div><b>Stack</b>C#, .NET 10, Raylib-cs, xUnit, Blender, WebAssembly</div>
+                        <div><b>Scale</b>About 21,000 lines of C#, 270+ automated tests</div>
+                        <div><b>Platforms</b>Windows, macOS and the browser</div>
+                    </div>
+                    <div class="btns">
+                        <a class="btn main" href="https://wattsofcode.itch.io/the-santa-shift" target="_blank" rel="noopener">Play on itch.io ↗</a>
+                        <a class="btn" href="https://github.com/WattsOfCode/Santa-Shift" target="_blank" rel="noopener">Source on GitHub ↗</a>
+                    </div>
+                </div>
+                <figure class="cs-shot">
+                    <img src="../images/santa-shift.jpg" alt="The Santa Shift title screen: a green elf holding a teddy bear in a festive wooden workshop." width="1280" height="720">
+                </figure>
+            </div>
+        </div>
+
+        <section>
+            <div class="wrap prose">
+                <h2>What I built</h2>
+                <p>Each round, children's letters become orders. The player collects kits, builds toys at the bench, ties ribbons, shovels coal for the naughty list and ships before the deadline, while Santa changes the rules mid-shift. Between rounds there are perks, unlocks, helper elves and a village to explore.</p>
+                <ul>
+                    <li>A fixed 60 Hz simulation step with movement smoothed between steps, so the rules behave the same at any frame rate.</li>
+                    <li>Rebindable keyboard, mouse and controller input, with prompts that show whatever the player bound.</li>
+                    <li>All tunable content in JSON files, so letters, perks, toys and timings change without touching code.</li>
+                    <li>Windows and Mac downloads, plus a browser version built from the same source code.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap prose">
+                <h2>Architecture</h2>
+                <div class="decisions">
+                    <div><h3>Rules with no graphics code</h3><p>All game rules live in a plain C# core with no Raylib references, so they are unit-tested without opening a window. Views only read state, controllers turn input into commands, and only the rules change the game.</p></div>
+                    <div><h3>Services behind interfaces</h3><p>Input, audio and assets each sit behind an interface, so they can be swapped, as the browser version does.</p></div>
+                    <div><h3>A decision log</h3><p>Design changes are written down with their reason and what they affect, from the switch to a C# desktop build to the browser port.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap prose">
+                <h2>One hard problem: elves that froze in the browser</h2>
+                <p>Porting the game to WebAssembly and WebGL 2 meant one codebase for desktop and browser: the browser project compiles the desktop source files, and the shaders are written once and converted from desktop GLSL to the WebGL dialect.</p>
+                <p>In the browser, every animated elf stood frozen, though the same code animated fine on the desktop. Tracing it down, Raylib-cs passed every C# <code>bool</code> argument as true on WebAssembly, which scaled the whole-number bone indices to zero. Raylib also uploaded the bone matrices untransposed for WebGL.</p>
+                <p>The fix sends the bone indices up as floats and has the shader transpose the matrices. Any new native call that takes a bool is now on a checklist. In the same port, re-listing a WebGL feature that Raylib looks for by name took the tavern scene from 35 to 60 frames a second.</p>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap prose">
+                <h2>Quality</h2>
+                <ul>
+                    <li>Over 270 xUnit tests on the core rules, including the scoring examples from the design document.</li>
+                    <li>Content files are loaded and validated at start-up, so a bad entry is skipped with a warning instead of crashing.</li>
+                    <li>40 commits from November 4 to December 23, 2026, and a browser issue reported by a player on itch.io fixed the same day.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <span>© 2026 John Deardorff · Richmond, Virginia</span>
+            <a href="../index.html">Back to home</a>
+        </div>
+    </footer>
+</body>
+</html>

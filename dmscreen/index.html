@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMScreen case study | John Deardorff</title>
+    <meta name="claude:search" content="A case study page for a Java desktop toolkit for tabletop game masters, part of a developer portfolio. It covers the problem, engineering decisions, quality plans and a phased roadmap, on a dark page with an app screenshot.">
+    <meta name="description" content="How DMScreen, a Java desktop toolkit for tabletop game masters, is being rebuilt with a modern theme, real saving and table-side tools.">
+    <meta name="theme-color" content="#090d0f">
+    <link rel="icon" type="image/png" sizes="64x64" href="../images/favicon.png">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+        <div class="wrap">
+            <a class="logo" href="../index.html"><span class="mark">JD</span><span>John Deardorff</span></a>
+            <nav aria-label="Primary">
+                <a href="../index.html#work">Work</a>
+                <a href="../santa-shift/index.html">Santa Shift</a>
+                <a href="../booknook/index.html">BookNookV2</a>
+                <a href="../Documents/Deardorff_Resume.pdf" target="_blank" rel="noopener">Résumé</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="cs-hero">
+            <div class="wrap">
+                <div>
+                    <a class="back" href="../index.html#work">← All work</a>
+                    <span class="kind">Java desktop app · in active rebuild</span>
+                    <h1 style="margin-top:8px">DMScreen</h1>
+                    <p class="lede">A desktop toolkit that puts a tabletop game master's notes, tools and campaign data in one window, so running a session doesn't mean juggling paper, tabs and apps.</p>
+                    <div class="meta">
+                        <div><b>Role</b>Design and development</div>
+                        <div><b>Stack</b>Java 21, Swing</div>
+                        <div><b>Status</b>Window shell with movable note windows</div>
+                        <div><b>Next milestone</b>A real build, tests and CI</div>
+                    </div>
+                    <div class="btns">
+                        <a class="btn main" href="https://github.com/WattsOfCode/WattsOfCode/tree/main/Java/DmScreen" target="_blank" rel="noopener">Source on GitHub ↗</a>
+                    </div>
+                </div>
+                <figure class="cs-shot">
+                    <img src="../images/dmscreen.jpg" alt="DMScreen's desktop window with a toolbar of action buttons and a floating dark text note." width="813" height="618">
+                </figure>
+            </div>
+        </div>
+
+        <section>
+            <div class="wrap prose">
+                <h2>The problem</h2>
+                <p>A game master running a live session reaches for notes, dice, turn order, maps and character details all at once. DMScreen gathers them as windows on one desktop that can be arranged, minimized to a taskbar and, in the rebuild, saved and restored between sessions.</p>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap prose">
+                <h2>Engineering decisions</h2>
+                <div class="decisions">
+                    <div><h3>Modernize Swing instead of rewriting</h3><p>Staying on Java Swing with the FlatLaf look and feel gives a modern dark theme suited to a game table, and a light theme, without throwing away the working window shell.</p></div>
+                    <div><h3>Two kinds of storage for two kinds of data</h3><p>Window layouts save as a small JSON file that restores on launch, while campaigns, characters and places go in an embedded SQLite database with tests for each save and read.</p></div>
+                    <div><h3>A system-agnostic core</h3><p>The core tools work for any tabletop game, with an optional module for 5th Edition reference rules, so the app isn't tied to one rule set.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap prose">
+                <h2>Quality</h2>
+                <ul>
+                    <li>A Maven or Gradle build pinned to Java 21, so a fresh clone runs with one command.</li>
+                    <li>JUnit 5 tests, starting with workspace saving and loading.</li>
+                    <li>GitHub Actions on every push and pull request, green on main.</li>
+                    <li>One design system for colors, fonts and spacing that every toolbar button and window uses.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap prose">
+                <h2>Roadmap</h2>
+                <ol class="steps">
+                    <li class="now"><div><b>Foundation</b>A real build, standard Java names, tests and CI. Next up.</div></li>
+                    <li><div><b>A solid shell with a fresh look</b>Resizing layout, reliable minimize and restore, a modern theme, keyboard shortcuts and real workspace saving.</div></li>
+                    <li><div><b>Tools for the table</b>Markdown notes, a dice roller, an initiative and combat tracker, a session timer, maps and a command palette.</div></li>
+                    <li><div><b>Campaign data</b>Campaigns, sessions, characters and NPCs, a worldbuilding browser and a searchable compendium.</div></li>
+                    <li><div><b>Extend and ship</b>A homebrew editor, shareable content packs, backups, printable session sheets and installers for Windows, macOS and Linux.</div></li>
+                </ol>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <span>© 2026 John Deardorff · Richmond, Virginia</span>
+            <a href="../index.html">Back to home</a>
+        </div>
+    </footer>
+</body>
+</html>
